@@ -3,6 +3,8 @@ import re
 import html
 import unicodedata
 import streamlit as st
+st.set_page_config(
+    page_title="台本暗記用")
 
 PRE_CONTEXT = 5
 script_text = ""
