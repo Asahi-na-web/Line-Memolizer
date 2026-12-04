@@ -5,6 +5,7 @@ import unicodedata
 import streamlit as st
 
 PRE_CONTEXT = 5
+script_text = ""
 names_input = ""
 st.markdown("""
 <style>
@@ -38,7 +39,7 @@ if not st.session_state.get("started", False):
             type=["txt"]
         )
 
-        script_text = ""
+        
 
         if uploaded_file is not None:
             file_bytes = uploaded_file.getvalue()
