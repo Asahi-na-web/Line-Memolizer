@@ -22,65 +22,66 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 st.title("台本暗記", anchor=False)
-TARGET_CHARACTER = st.text_input("キャラ名を入力:",autocomplete="off")
+if not st.session_state.get("started", False):
+    TARGET_CHARACTER = st.text_input("キャラ名を入力:",autocomplete="off")
 
-input_method = st.radio(
-    "台本の入力方法",
-    ["直接入力", "テキストファイルをアップロード"],
-    horizontal=True
-)
-
-if input_method == "テキストファイルをアップロード":
-    uploaded_file = st.file_uploader(
-        "台本ファイル（.txt）を選択:",
-        type=["txt"]
+    input_method = st.radio(
+        "台本の入力方法",
+        ["直接入力", "テキストファイルをアップロード"],
+        horizontal=True
     )
 
-    script_text = ""
+    if input_method == "テキストファイルをアップロード":
+        uploaded_file = st.file_uploader(
+            "台本ファイル（.txt）を選択:",
+            type=["txt"]
+        )
 
-    if uploaded_file is not None:
-        file_bytes = uploaded_file.getvalue()
+        script_text = ""
 
-        try:
-            script_text = file_bytes.decode("utf-8-sig")
-        except UnicodeDecodeError:
+        if uploaded_file is not None:
+            file_bytes = uploaded_file.getvalue()
+
             try:
-                script_text = file_bytes.decode("cp932")
+                script_text = file_bytes.decode("utf-8-sig")
             except UnicodeDecodeError:
-                st.error("ファイルの文字コードを読み取れませんでした。")
+                try:
+                    script_text = file_bytes.decode("cp932")
+                except UnicodeDecodeError:
+                    st.error("ファイルの文字コードを読み取れませんでした。")
 
-    script_direction = "横書き"
-    bracket_type = "あり"
-    names = []
+        script_direction = "横書き"
+        bracket_type = "あり"
+        names = []
 
-else:
-    script_text = st.text_area(
-        "台本を貼り付けて入力:",
-        height=300
-    )
+    else:
+        script_text = st.text_area(
+            "台本を貼り付けて入力:",
+            height=300
+        )
 
     # ここから下には、現在使用している
     # 台本の向き・括弧の有無・人物名の入力処理を残す
-script_direction = st.radio(
-    "台本の向き",
-    ["横書き", "縦書き"],
-    horizontal=True
-)
-
-if script_direction == "縦書き":
-    bracket_type = st.radio(
-        "セリフ括弧",
-        ["あり", "なし"],
+    script_direction = st.radio(
+        "台本の向き",
+        ["横書き", "縦書き"],
         horizontal=True
     )
-else:
-    bracket_type = "あり"
 
-names_input = st.text_input(
-    "縦書き台本の登場人物名（カンマ区切り）:",
-    autocomplete="off",
-    placeholder="例：アリスさん,ボブ君,Mr.チャーリー"
-)
+    if script_direction == "縦書き":
+        bracket_type = st.radio(
+            "セリフ括弧",
+            ["あり", "なし"],
+            horizontal=True
+        )
+    else:
+        bracket_type = "あり"
+
+    names_input = st.text_input(
+        "縦書き台本の登場人物名（カンマ区切り）:",
+        autocomplete="off",
+        placeholder="例：アリスさん,ボブ君,Mr.チャーリー"
+    )
 
 
 def convert_script(text, names, add_bracket=False):
@@ -283,7 +284,13 @@ def play_quiz(dialogues, target, pre_context):
 
     else:
         show_question()
+    with st.expander("新しい台本で始める"):
+        st.warning("新しい台本で始めると、現在の進行状況はリセットされます。")
 
+        if st.button("新しい台本で始める", use_container_width=True, type="secondary"):
+            state.started = False
+            state.new_quiz_mode = True
+            st.rerun()
 
 # ===== 実行 =====
 
@@ -350,6 +357,7 @@ if not st.session_state.get("started", False):
                 st.session_state.answered = False
                 st.session_state.finished = False
                 st.session_state.started = True
+                st.session_state.new_quiz_mode = False
                 st.session_state.quiz_dialogues = dialogues
                 st.session_state.quiz_target = TARGET_CHARACTER
                 st.rerun()
