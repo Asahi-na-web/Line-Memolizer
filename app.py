@@ -7,6 +7,14 @@ import streamlit as st
 PRE_CONTEXT = 5
 st.markdown("""
 <style>
+.stButton > button {
+    min-height: 80px;
+    font-size: 1.3rem;
+}
+</style>
+""", unsafe_allow_html=True)
+st.markdown("""
+<style>
 .st-key-context_box {
     background-color: #FAF8F2;
     border-radius: 8px;
@@ -189,7 +197,7 @@ def play_quiz(dialogues, target, pre_context):
 
         if not state.answered:
 
-            if st.button("答えを見る"):
+            if st.button("答えを見る",use_container_width=True, type="secondary"):
                 state.answered = True
                 st.rerun()
 
@@ -207,7 +215,7 @@ def play_quiz(dialogues, target, pre_context):
                 f'background-color:#FAF8F2;'
                 f'color:#333333;">'
                 f'<h5>【答え】</h5>'
-                f'<b>{character}「{line}」</b>'
+                f'<b  style="color:#F62828;>{character}「{line}」</b>'
                 f'</div>',
                 unsafe_allow_html=True
             )
@@ -217,7 +225,7 @@ def play_quiz(dialogues, target, pre_context):
             else:
                 button_text = "次の問題"
 
-            if st.button(button_text):
+            if st.button(button_text,use_container_width=True, type="secondary"):
 
                 if state.question >= len(target_indices) - 1:
                     state.question = 0
