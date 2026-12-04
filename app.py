@@ -4,7 +4,7 @@ import unicodedata
 import streamlit as st
 
 PRE_CONTEXT = 5
-
+st.title("台本暗記")
 TARGET_CHARACTER = st.text_input("キャラ名を入力:")
 
 script_text = st.text_area("台本を貼り付けて入力:", height=300)
