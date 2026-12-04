@@ -24,8 +24,43 @@ st.markdown("""
 st.title("台本暗記", anchor=False)
 TARGET_CHARACTER = st.text_input("キャラ名を入力:",autocomplete="off")
 
-script_text = st.text_area("台本を貼り付けて入力:",height=300)
+input_method = st.radio(
+    "台本の入力方法",
+    ["直接入力", "テキストファイルをアップロード"],
+    horizontal=True
+)
 
+if input_method == "テキストファイルをアップロード":
+    uploaded_file = st.file_uploader(
+        "台本ファイル（.txt）を選択:",
+        type=["txt"]
+    )
+
+    script_text = ""
+
+    if uploaded_file is not None:
+        file_bytes = uploaded_file.getvalue()
+
+        try:
+            script_text = file_bytes.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            try:
+                script_text = file_bytes.decode("cp932")
+            except UnicodeDecodeError:
+                st.error("ファイルの文字コードを読み取れませんでした。")
+
+    script_direction = "横書き"
+    bracket_type = "あり"
+    names = []
+
+else:
+    script_text = st.text_area(
+        "台本を貼り付けて入力:",
+        height=300
+    )
+
+    # ここから下には、現在使用している
+    # 台本の向き・括弧の有無・人物名の入力処理を残す
 script_direction = st.radio(
     "台本の向き",
     ["横書き", "縦書き"],
