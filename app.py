@@ -156,7 +156,7 @@ def play_quiz(dialogues, target, pre_context):
         for i in range(start, idx):
             if dialogues[i]["character"] == target:
                 last_target_idx = i
-
+        st.markdown('</div>', unsafe_allow_html=True)
         for i in range(start, idx):
 
             d = dialogues[i]
@@ -180,8 +180,8 @@ def play_quiz(dialogues, target, pre_context):
                     f'{text}</div>',
                     unsafe_allow_html=True
                 )
-        st.markdown('</div>', unsafe_allow_html=True)                
-        st.markdown("#####？？？（次のセリフ）")
+                    
+        st.markdown("###？？？（次のセリフ）")
 
         if not state.answered:
 
