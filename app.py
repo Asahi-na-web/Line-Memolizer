@@ -156,7 +156,7 @@ def play_quiz(dialogues, target, pre_context):
         for i in range(start, idx):
             if dialogues[i]["character"] == target:
                 last_target_idx = i
-        st.markdown('</div>', unsafe_allow_html=True)
+        
         for i in range(start, idx):
 
             d = dialogues[i]
@@ -180,8 +180,8 @@ def play_quiz(dialogues, target, pre_context):
                     f'{text}</div>',
                     unsafe_allow_html=True
                 )
-                    
-        st.markdown("###？？？（次のセリフ）")
+        st.markdown('</div>', unsafe_allow_html=True)            
+        st.markdown("*？？？（次のセリフ）*")
 
         if not state.answered:
 
@@ -199,13 +199,14 @@ def play_quiz(dialogues, target, pre_context):
 
             st.markdown(
                 f'<div style="margin-top:20px; padding:12px; '
-                f'border:2px solid #222222; border-radius:8px;'
+                f'border:2px solid #FFFFFF; border-radius:8px;'
                 f'background-color:#FAF8F2;'
                 f'color:#333333;">'
-                f'<h4>【答え】</h4>'
+                f'<h5>【答え】</h5>'
                 f'<b>{character}「{line}」</b>'
                 f'</div>',
-                unsafe_allow_html=True
+                unsafe_allow_html=True,
+                anchor=False
             )
 
             if state.question == len(target_indices) - 1:
