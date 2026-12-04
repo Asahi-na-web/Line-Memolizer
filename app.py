@@ -9,6 +9,25 @@ script_text = ""
 names_input = ""
 st.markdown("""
 <style>
+@media (max-width: 640px) and (orientation: portrait) {
+
+    /* 新しい台本で始める*/
+    .st-key-new_script_button button {
+        min-height: 40px !important;
+        height: 40px !important;
+    }
+
+    /* 開始する*/
+    .st-key-start_confirm button {
+        min-height: 40px !important;
+        height: 40px !important;
+    }
+
+}
+</style>
+""", unsafe_allow_html=True)
+st.markdown("""
+<style>
 .stButton > button {
     min-height: 80px;
     font-size: 1.3rem;
@@ -294,9 +313,10 @@ def play_quiz(dialogues, target, pre_context):
 
     with col2:
         if not state.get("show_new_script_confirm", False):
-            if st.button("新しい台本で始める", use_container_width=True,type="secondary"):
-                state.show_new_script_confirm = True
-                st.rerun()
+            with st.container(key="new_script_button"):
+                if st.button("新しい台本で始める", use_container_width=True, type="secondary"):
+                    state.show_new_script_confirm = True
+                    st.rerun()
 
     if state.get("show_new_script_confirm", False):
         st.caption("現在の進行状況はリセットされます。")
