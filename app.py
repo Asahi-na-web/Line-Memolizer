@@ -79,11 +79,14 @@ if not st.session_state.get("started", False):
     else:
         bracket_type = "あり"
 
-    names_input = st.text_input(
-        "登場人物名（縦書きの時のみ入力）（カンマ区切り）:",
-        autocomplete="off",
-        placeholder="例：アリスさん,ボブ君,Mr.チャーリー"
-    )
+    if script_direction == "縦書き":
+        names_input = st.text_input(
+            "縦書き台本の登場人物名（カンマ区切り）:",
+            autocomplete="off",
+            placeholder="例：アリスさん,ボブ君,Mr.チャーリー"
+        )
+    else:
+        names_input = ""
 
 
 def convert_script(text, names, add_bracket=False):
@@ -286,24 +289,31 @@ def play_quiz(dialogues, target, pre_context):
 
     else:
         show_question()
-    col1, col2 = st.columns([3, 1])
+    # 新しい台本への切り替え
+    col1, col2 = st.columns([2, 1])
 
     with col2:
-        with st.expander("新しい台本で始める"):
-            st.caption("現在の進行状況はリセットされます。")
+        if not state.get("show_new_script_confirm", False):
+            if st.button("新しい台本で始める", use_container_width=True,type="secondary"):
+                state.show_new_script_confirm = True
+                st.rerun()
 
-            st.warning("新しい台本でクイズを開始しますか？")
+    if state.get("show_new_script_confirm", False):
+        st.caption("現在の進行状況はリセットされます。")
+        st.warning("新しい台本で開始しますか？")
 
-            btn1, btn2 = st.columns([1, 2])
+        btn1, btn2 = st.columns([1, 2])
 
-            with btn1:
-                if st.button("開始する", use_container_width=True, type="secondary"):
-                    state.started = False
-                    st.rerun()
+        with btn1:
+            if st.button("開始する", use_container_width=True):
+                state.started = False
+                state.show_new_script_confirm = False
+                st.rerun()
 
-            with btn2:
-                if st.button("キャンセル", use_container_width=True, type="secondary"):
-                    st.rerun()
+        with btn2:
+            if st.button("キャンセル", use_container_width=True):
+                state.show_new_script_confirm = False
+                st.rerun()
 # ===== 実行 =====
 
 names = [name.strip() for name in names_input.split(",") if name.strip()]
