@@ -5,6 +5,7 @@ import unicodedata
 import streamlit as st
 
 PRE_CONTEXT = 5
+names_input = ""
 st.markdown("""
 <style>
 .stButton > button {
