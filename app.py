@@ -286,14 +286,24 @@ def play_quiz(dialogues, target, pre_context):
 
     else:
         show_question()
-    with st.expander("新しい台本で始める"):
-        st.warning("新しい台本で始めると、現在の進行状況はリセットされます。")
+    col1, col2 = st.columns([1, 1])
 
-        if st.button("新しい台本で始める", use_container_width=True, type="secondary"):
-            state.started = False
-            state.new_quiz_mode = True
-            st.rerun()
+    with col2:
+        with st.expander("新しい台本で始める"):
+            st.caption("現在の進行状況はリセットされます。")
 
+            st.warning("新しい台本でクイズを開始しますか？")
+
+            btn1, btn2 = st.columns([1, 2])
+
+            with btn1:
+                if st.button("開始する", use_container_width=True, type="secondary"):
+                    state.started = False
+                    st.rerun()
+
+            with btn2:
+                if st.button("キャンセル", use_container_width=True, type="secondary"):
+                    st.rerun()
 # ===== 実行 =====
 
 names = [name.strip() for name in names_input.split(",") if name.strip()]
