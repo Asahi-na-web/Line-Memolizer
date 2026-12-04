@@ -5,6 +5,14 @@ import unicodedata
 import streamlit as st
 
 PRE_CONTEXT = 5
+st.markdown("""
+<style>
+.st-key-context_box {
+    background-color: #FAF8F2;
+    border-radius: 8px;
+}
+</style>
+""", unsafe_allow_html=True)
 st.title("台本暗記", anchor=False)
 TARGET_CHARACTER = st.text_input("キャラ名を入力:",autocomplete="off")
 
@@ -144,12 +152,7 @@ def play_quiz(dialogues, target, pre_context):
         st.markdown(
             f"**第 {state.question + 1} / {len(target_indices)} 問**"
         )
-        with st.container(border=True):
-            st.markdown(
-                '<div style="background-color:#FAF8F2; padding:12px; '
-                'border-radius:8px;">',
-                unsafe_allow_html=True
-            )
+        with st.container(border=True, key="context_box"):
             st.subheader("【直前までのセリフ】")
 
             last_target_idx = None
@@ -169,7 +172,7 @@ def play_quiz(dialogues, target, pre_context):
 
                 if i == last_target_idx:
                     st.markdown(
-                        f'<div style="color:#222222; font-weight:bold; '
+                        f'<div style="color:#D96868; font-weight:bold; '
                         f'border-left:4px solid #555555; '
                         f'padding:5px 10px; margin:8px 0;">'
                         f'{text}</div>',
