@@ -1,10 +1,11 @@
+
 import re
 import html
 import unicodedata
 import streamlit as st
 
 PRE_CONTEXT = 5
-st.title("台本暗記")
+st.title("台本暗記", anchor=False)
 TARGET_CHARACTER = st.text_input("キャラ名を入力:")
 
 script_text = st.text_area("台本を貼り付けて入力:", height=300)
@@ -26,6 +27,7 @@ else:
 
 names_input = st.text_input(
     "縦書き台本の登場人物名（カンマ区切り）:",
+    autocomplete="off",
     placeholder="例：アリスさん,ボブ君,Mr.チャーリー"
 )
 
@@ -132,10 +134,6 @@ def play_quiz(dialogues, target, pre_context):
         st.error("対象キャラクターのセリフが見つかりません。")
         return
 
-    if "question" not in st.session_state:
-        st.session_state.question = 0
-        st.session_state.answered = False
-
     state = st.session_state
 
     def show_question():
@@ -231,48 +229,78 @@ def play_quiz(dialogues, target, pre_context):
 
 # ===== 実行 =====
 
-if script_text:
+names = [name.strip() for name in names_input.split(",") if name.strip()]
 
-    names = [name.strip() for name in names_input.split(",") if name.strip()]
+converted_script = script_text
 
-    converted_script = script_text
+if script_text and script_direction == "縦書き":
 
-    if script_direction == "縦書き":
-        converted_script = convert_script(
-            script_text,
-            names,
-            add_bracket=(bracket_type == "なし")
-        )
+    converted_script = convert_script(
+        script_text,
+        names,
+        add_bracket=(bracket_type == "なし")
+    )
 
-        st.text_area(
-            "変換後の横書き台本:",
-            value=converted_script,
-            height=300,
-            disabled=True
-        )
+    st.text_area(
+        "変換後の横書き台本:",
+        value=converted_script,
+        height=300,
+        disabled=True
+    )
 
-        st.download_button(
-            label="変換後の台本を保存",
-            data=converted_script.encode("utf-8"),
-            file_name="converted_script.txt",
-            mime="text/plain",
-            type="secondary"
-        )
+    st.download_button(
+        label="変換後の台本を保存",
+        data=converted_script.encode("utf-8"),
+        file_name="converted_script.txt",
+        mime="text/plain",
+        type="secondary"
+    )
 
-    if TARGET_CHARACTER:
 
-        dialogues = parse_script_from_string(converted_script)
+# クイズ開始ボタンの表示条件を変更
 
-        if st.button("クイズを開始"):
-            st.session_state.question = 0
-            st.session_state.answered = False
-            st.session_state.finished = False
-            st.session_state.started = True
-            st.rerun()
+if st.session_state.get("started", False) and "quiz_dialogues" not in st.session_state:
+    st.session_state.started = False
 
-        if st.session_state.get("started", False):
-            play_quiz(
-                dialogues,
-                TARGET_CHARACTER,
-                PRE_CONTEXT
-            )
+if not st.session_state.get("started", False):
+
+    if st.button("クイズを開始"):
+
+        if not TARGET_CHARACTER.strip():
+            st.error("キャラ名を入力してください。")
+
+        elif not script_text.strip():
+            st.error("台本を入力してください。")
+
+        elif script_direction == "縦書き" and not names:
+            st.error("縦書き台本の登場人物名を入力してください。")
+
+        else:
+            dialogues = parse_script_from_string(converted_script)
+
+            target_indices = [
+                i for i, d in enumerate(dialogues)
+                if d["character"] == TARGET_CHARACTER
+                or d["character"] in ("一同", "全員")
+            ]
+
+            if not target_indices:
+                st.error("対象キャラクターのセリフが見つかりません。")
+
+            else:
+                st.session_state.question = 0
+                st.session_state.answered = False
+                st.session_state.finished = False
+                st.session_state.started = True
+                st.session_state.quiz_dialogues = dialogues
+                st.session_state.quiz_target = TARGET_CHARACTER
+                st.rerun()
+
+
+if st.session_state.get("started", False):
+
+    play_quiz(
+        st.session_state.quiz_dialogues,
+        st.session_state.quiz_target,
+        PRE_CONTEXT
+    )
