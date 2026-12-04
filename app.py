@@ -1,4 +1,4 @@
-
+import fitz
 import re
 import html
 import unicodedata
@@ -49,7 +49,7 @@ if not st.session_state.get("started", False):
 
     input_method = st.radio(
         "台本の入力方法",
-        ["直接入力", "テキストファイルをアップロード"],
+        ["直接入力", "テキストファイルをアップロード","pdfをアップロード"],
         horizontal=True
     )
 
@@ -59,22 +59,30 @@ if not st.session_state.get("started", False):
             type=["txt"]
         )
 
-        
-
         if uploaded_file is not None:
             file_bytes = uploaded_file.getvalue()
 
-            try:
-                script_text = file_bytes.decode("utf-8-sig")
-            except UnicodeDecodeError:
+            if uploaded_file.name.lower().endswith(".pdf"):
+                doc = fitz.open(stream=file_bytes, filetype="pdf")
+                script_text = ""
+
+                for page in doc:
+                    script_text += page.get_text("text") + "\n"
+
+                doc.close()
+
+            else:
                 try:
-                    script_text = file_bytes.decode("cp932")
+                    script_text = file_bytes.decode("utf-8-sig")
                 except UnicodeDecodeError:
-                    st.error("ファイルの文字コードを読み取れませんでした。")
+                    try:
+                        script_text = file_bytes.decode("cp932")
+                    except UnicodeDecodeError:
+                        st.error("ファイルの文字コードを読み取れませんでした。")
 
         script_direction = "横書き"
         bracket_type = "あり"
-        names = []
+        names = []      
 
     else:
         script_text = st.text_area(
