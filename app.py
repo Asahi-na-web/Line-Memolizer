@@ -215,7 +215,7 @@ def play_quiz(dialogues, target, pre_context):
                 f'background-color:#FAF8F2;'
                 f'color:#333333;">'
                 f'<h5>【答え】</h5>'
-                f'<b  style="color:#F62828;>{character}「{line}」</b>'
+                f'<b  style="color:#F62828;">{character}「{line}」</b>'
                 f'</div>',
                 unsafe_allow_html=True
             )
