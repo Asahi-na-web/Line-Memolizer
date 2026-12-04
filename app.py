@@ -6,9 +6,9 @@ import streamlit as st
 
 PRE_CONTEXT = 5
 st.title("台本暗記", anchor=False)
-TARGET_CHARACTER = st.text_input("キャラ名を入力:")
+TARGET_CHARACTER = st.text_input("キャラ名を入力:",autocomplete="off")
 
-script_text = st.text_area("台本を貼り付けて入力:", height=300)
+script_text = st.text_area("台本を貼り付けて入力:",autocomplete="off",height=300)
 
 script_direction = st.radio(
     "台本の向き",
@@ -144,7 +144,11 @@ def play_quiz(dialogues, target, pre_context):
         st.markdown(
             f"**第 {state.question + 1} / {len(target_indices)} 問**"
         )
-
+        st.markdown(
+                    '<div style="background-color:#FAF8F2; '
+                    'border:1px solid transparent; border-radius:8px; '
+                    'padding:12px; margin-bottom:15px;">',
+                    unsafe_allow_html=True)
         st.subheader("【直前までのセリフ】")
 
         last_target_idx = None
@@ -176,8 +180,8 @@ def play_quiz(dialogues, target, pre_context):
                     f'{text}</div>',
                     unsafe_allow_html=True
                 )
-
-        st.markdown("### ？？？（次のセリフ）")
+        st.markdown('</div>', unsafe_allow_html=True)                
+        st.markdown("#####？？？（次のセリフ）")
 
         if not state.answered:
 
@@ -195,9 +199,10 @@ def play_quiz(dialogues, target, pre_context):
 
             st.markdown(
                 f'<div style="margin-top:20px; padding:12px; '
-                f'border:2px solid #222222; border-radius:8px; '
+                f'border:2px solid #222222; border-radius:8px;'
+                f'background-color:#FAF8F2;'
                 f'color:#333333;">'
-                f'<h3>【答え】</h3>'
+                f'<h4>【答え】</h4>'
                 f'<b>{character}「{line}」</b>'
                 f'</div>',
                 unsafe_allow_html=True
