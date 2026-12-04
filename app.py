@@ -80,7 +80,7 @@ if not st.session_state.get("started", False):
         bracket_type = "あり"
 
     names_input = st.text_input(
-        "縦書き台本の登場人物名（カンマ区切り）:",
+        "登場人物名（縦書きの時のみ入力）（カンマ区切り）:",
         autocomplete="off",
         placeholder="例：アリスさん,ボブ君,Mr.チャーリー"
     )
@@ -286,7 +286,7 @@ def play_quiz(dialogues, target, pre_context):
 
     else:
         show_question()
-    col1, col2 = st.columns([1, 1])
+    col1, col2 = st.columns([3, 1])
 
     with col2:
         with st.expander("新しい台本で始める"):
