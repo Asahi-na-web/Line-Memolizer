@@ -144,42 +144,43 @@ def play_quiz(dialogues, target, pre_context):
         st.markdown(
             f"**第 {state.question + 1} / {len(target_indices)} 問**"
         )
-        st.markdown(
-                    '<div style="background-color:#FAF8F2; '
-                    'border:1px solid transparent; border-radius:8px; '
-                    'padding:12px; margin-bottom:15px;">',
-                    unsafe_allow_html=True)
-        st.subheader("【直前までのセリフ】")
+        with st.container(border=True):
+            st.markdown(
+                '<div style="background-color:#FAF8F2; padding:12px; '
+                'border-radius:8px;">',
+                unsafe_allow_html=True
+            )
+            st.subheader("【直前までのセリフ】")
 
-        last_target_idx = None
+            last_target_idx = None
 
-        for i in range(start, idx):
-            if dialogues[i]["character"] == target:
-                last_target_idx = i
+            for i in range(start, idx):
+                if dialogues[i]["character"] == target:
+                    last_target_idx = i
         
-        for i in range(start, idx):
+            for i in range(start, idx):
 
-            d = dialogues[i]
+                d = dialogues[i]
 
-            character = html.escape(d["character"])
-            line = html.escape(d["line"]).replace("\n", "<br>")
+                character = html.escape(d["character"])
+                line = html.escape(d["line"]).replace("\n", "<br>")
 
-            text = f'{character}「{line}」'
+                text = f'{character}「{line}」'
 
-            if i == last_target_idx:
-                st.markdown(
-                    f'<div style="color:#222222; font-weight:bold; '
-                    f'border-left:4px solid #555555; '
-                    f'padding:5px 10px; margin:8px 0;">'
-                    f'{text}</div>',
-                    unsafe_allow_html=True
-                )
-            else:
-                st.markdown(
-                    f'<div style="color:#333333; margin:8px 0;">'
-                    f'{text}</div>',
-                    unsafe_allow_html=True
-                )
+                if i == last_target_idx:
+                    st.markdown(
+                        f'<div style="color:#222222; font-weight:bold; '
+                        f'border-left:4px solid #555555; '
+                        f'padding:5px 10px; margin:8px 0;">'
+                        f'{text}</div>',
+                        unsafe_allow_html=True
+                    )
+                else:
+                    st.markdown(
+                        f'<div style="color:#333333; margin:8px 0;">'
+                        f'{text}</div>',
+                        unsafe_allow_html=True
+                    )
         st.markdown('</div>', unsafe_allow_html=True)            
         st.markdown("**？？？（次のセリフ）**")
 
@@ -202,11 +203,10 @@ def play_quiz(dialogues, target, pre_context):
                 f'border:2px solid #FFFFFF; border-radius:8px;'
                 f'background-color:#FAF8F2;'
                 f'color:#333333;">'
-                f'<h4>【答え】</h4>'
+                f'<h5>【答え】</h5>'
                 f'<b>{character}「{line}」</b>'
                 f'</div>',
-                unsafe_allow_html=True,
-                anchor=False
+                unsafe_allow_html=True
             )
 
             if state.question == len(target_indices) - 1:
