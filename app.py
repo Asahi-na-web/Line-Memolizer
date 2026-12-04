@@ -1,0 +1,278 @@
+import re
+import html
+import unicodedata
+import streamlit as st
+
+PRE_CONTEXT = 5
+
+TARGET_CHARACTER = st.text_input("キャラ名を入力:")
+
+script_text = st.text_area("台本を貼り付けて入力:", height=300)
+
+script_direction = st.radio(
+    "台本の向き",
+    ["横書き", "縦書き"],
+    horizontal=True
+)
+
+if script_direction == "縦書き":
+    bracket_type = st.radio(
+        "セリフ括弧",
+        ["あり", "なし"],
+        horizontal=True
+    )
+else:
+    bracket_type = "あり"
+
+names_input = st.text_input(
+    "縦書き台本の登場人物名（カンマ区切り）:",
+    placeholder="例：アリスさん,ボブ君,Mr.チャーリー"
+)
+
+
+def convert_script(text, names, add_bracket=False):
+    text = unicodedata.normalize("NFKC", text)
+    text = text.replace('\r\n', '\n').replace('\r', '\n')
+
+    lines = text.split('\n')
+
+    groups = []
+    current = ""
+
+    for line in lines:
+        stripped = line.strip()
+
+        if stripped:
+            current += stripped
+        else:
+            if current:
+                groups.append(current)
+                current = ""
+            else:
+                groups.append("")
+
+    if current:
+        groups.append(current)
+
+    result = []
+    i = 0
+
+    while i < len(groups):
+        line = groups[i]
+
+        if not line:
+            i += 1
+            continue
+
+        if line in names:
+            j = i + 1
+
+            while j < len(groups) and not groups[j]:
+                j += 1
+
+            if j < len(groups):
+                dialogue = f'「{groups[j]}」' if add_bracket else groups[j]
+                result.append(f'{line}{dialogue}')
+                i = j + 1
+                continue
+
+        result.append(line)
+        i += 1
+
+    return '\n'.join(result)
+
+
+def parse_script_from_string(script_text):
+    dialogues = []
+    current_char = None
+    current_lines = []
+
+    pattern = re.compile(r'^(.+?)「(.*)$')
+
+    def save_dialogue():
+        if current_char is not None:
+            line = "\n".join(current_lines).rstrip()
+
+            if line.endswith("」"):
+                line = line[:-1]
+
+            dialogues.append({
+                "character": current_char.strip(),
+                "line": line
+            })
+
+    for line in script_text.splitlines():
+        line = line.rstrip()
+
+        match = pattern.match(line)
+
+        if match:
+            save_dialogue()
+            current_char = match.group(1).strip()
+            current_lines = [match.group(2)]
+
+        else:
+            if current_char is not None:
+                current_lines.append(line)
+
+    save_dialogue()
+
+    return dialogues
+
+
+def play_quiz(dialogues, target, pre_context):
+
+    target_indices = [
+        i for i, d in enumerate(dialogues)
+        if d["character"] == target
+        or d["character"] in ("一同", "全員")
+    ]
+
+    if not target_indices:
+        st.error("対象キャラクターのセリフが見つかりません。")
+        return
+
+    if "question" not in st.session_state:
+        st.session_state.question = 0
+        st.session_state.answered = False
+
+    state = st.session_state
+
+    def show_question():
+
+        idx = target_indices[state.question]
+        start = max(0, idx - pre_context)
+
+        st.markdown(
+            f"**第 {state.question + 1} / {len(target_indices)} 問**"
+        )
+
+        st.subheader("【直前までのセリフ】")
+
+        last_target_idx = None
+
+        for i in range(start, idx):
+            if dialogues[i]["character"] == target:
+                last_target_idx = i
+
+        for i in range(start, idx):
+
+            d = dialogues[i]
+
+            character = html.escape(d["character"])
+            line = html.escape(d["line"]).replace("\n", "<br>")
+
+            text = f'{character}「{line}」'
+
+            if i == last_target_idx:
+                st.markdown(
+                    f'<div style="color:#222222; font-weight:bold; '
+                    f'border-left:4px solid #555555; '
+                    f'padding:5px 10px; margin:8px 0;">'
+                    f'{text}</div>',
+                    unsafe_allow_html=True
+                )
+            else:
+                st.markdown(
+                    f'<div style="color:#333333; margin:8px 0;">'
+                    f'{text}</div>',
+                    unsafe_allow_html=True
+                )
+
+        st.markdown("### ？？？（次のセリフ）")
+
+        if not state.answered:
+
+            if st.button("答えを見る"):
+                state.answered = True
+                st.rerun()
+
+        else:
+
+            idx = target_indices[state.question]
+            ans = dialogues[idx]
+
+            character = html.escape(ans["character"])
+            line = html.escape(ans["line"]).replace("\n", "<br>")
+
+            st.markdown(
+                f'<div style="margin-top:20px; padding:12px; '
+                f'border:2px solid #222222; border-radius:8px; '
+                f'color:#333333;">'
+                f'<h3>【答え】</h3>'
+                f'<b>{character}「{line}」</b>'
+                f'</div>',
+                unsafe_allow_html=True
+            )
+
+            if state.question == len(target_indices) - 1:
+                button_text = "終了"
+            else:
+                button_text = "次の問題"
+
+            if st.button(button_text):
+
+                if state.question >= len(target_indices) - 1:
+                    state.question = 0
+                    state.answered = False
+                    state.finished = True
+                else:
+                    state.question += 1
+                    state.answered = False
+
+                st.rerun()
+
+    if state.get("finished", False):
+        st.header("全問終了")
+        st.write("以上")
+    else:
+        show_question()
+
+
+# ===== 実行 =====
+
+if script_text:
+
+    names = [name.strip() for name in names_input.split(",") if name.strip()]
+
+    converted_script = script_text
+
+    if script_direction == "縦書き":
+        converted_script = convert_script(
+            script_text,
+            names,
+            add_bracket=(bracket_type == "なし")
+        )
+
+        st.text_area(
+            "変換後の横書き台本:",
+            value=converted_script,
+            height=300,
+            disabled=True
+        )
+
+        st.download_button(
+            label="変換後の台本を保存",
+            data=converted_script.encode("utf-8"),
+            file_name="converted_script.txt",
+            mime="text/plain",
+            type="secondary"
+        )
+
+    if TARGET_CHARACTER:
+
+        dialogues = parse_script_from_string(converted_script)
+
+        if st.button("クイズを開始"):
+            st.session_state.question = 0
+            st.session_state.answered = False
+            st.session_state.finished = False
+            st.session_state.started = True
+            st.rerun()
+
+        if st.session_state.get("started", False):
+            play_quiz(
+                dialogues,
+                TARGET_CHARACTER,
+                PRE_CONTEXT
+            )
