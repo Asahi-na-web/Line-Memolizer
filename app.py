@@ -8,7 +8,7 @@ PRE_CONTEXT = 5
 st.title("台本暗記", anchor=False)
 TARGET_CHARACTER = st.text_input("キャラ名を入力:",autocomplete="off")
 
-script_text = st.text_area("台本を貼り付けて入力:",autocomplete="off",height=300)
+script_text = st.text_area("台本を貼り付けて入力:",height=300)
 
 script_direction = st.radio(
     "台本の向き",
