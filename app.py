@@ -53,10 +53,10 @@ if not st.session_state.get("started", False):
         horizontal=True
     )
 
-    if input_method == "テキストファイルをアップロード":
+    if input_method in ["テキストファイルをアップロード","pdfをアップロード"]:
         uploaded_file = st.file_uploader(
-            "台本ファイル（.txt）を選択:",
-            type=["txt"]
+            "台本ファイル（.txt .pdf）を選択:",
+            type=["txt","pdf"]
         )
 
         if uploaded_file is not None:
