@@ -181,7 +181,7 @@ def play_quiz(dialogues, target, pre_context):
                     unsafe_allow_html=True
                 )
         st.markdown('</div>', unsafe_allow_html=True)            
-        st.markdown("*？？？（次のセリフ）*")
+        st.markdown("**？？？（次のセリフ）**")
 
         if not state.answered:
 
@@ -202,7 +202,7 @@ def play_quiz(dialogues, target, pre_context):
                 f'border:2px solid #FFFFFF; border-radius:8px;'
                 f'background-color:#FAF8F2;'
                 f'color:#333333;">'
-                f'<h5>【答え】</h5>'
+                f'<h4>【答え】</h4>'
                 f'<b>{character}「{line}」</b>'
                 f'</div>',
                 unsafe_allow_html=True,
