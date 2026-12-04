@@ -215,7 +215,7 @@ def play_quiz(dialogues, target, pre_context):
                 f'background-color:#FAF8F2;'
                 f'color:#333333;">'
                 f'<h5>【答え】</h5>'
-                f'<b  style="color:#D95F63;">{character}「{line}」</b>'
+                f'<b>{character}「{line}」</b>'
                 f'</div>',
                 unsafe_allow_html=True
             )
@@ -240,6 +240,12 @@ def play_quiz(dialogues, target, pre_context):
     if state.get("finished", False):
         st.header("全問終了")
         st.write("以上")
+        if st.button("一問目からやり直す", use_container_width=True, type="secondary"):
+            state.question = 0
+            state.answered = False
+            state.finished = False
+            st.rerun()
+
     else:
         show_question()
 
