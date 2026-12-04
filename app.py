@@ -325,15 +325,17 @@ def play_quiz(dialogues, target, pre_context):
         btn1, btn2 = st.columns([1, 2])
 
         with btn1:
-            if st.button("開始する", use_container_width=True):
-                state.started = False
-                state.show_new_script_confirm = False
-                st.rerun()
+            with st.container(key="start_confirm"):
+                if st.button("開始する", use_container_width=True):
+                    state.started = False
+                    state.show_new_script_confirm = False
+                    st.rerun()
 
         with btn2:
-            if st.button("キャンセル", use_container_width=True):
-                state.show_new_script_confirm = False
-                st.rerun()
+            with st.container(key="cancel_confirm"):
+                if st.button("キャンセル", use_container_width=True):
+                    state.show_new_script_confirm = False
+                    st.rerun()
 # ===== 実行 =====
 
 names = [name.strip() for name in names_input.split(",") if name.strip()]
