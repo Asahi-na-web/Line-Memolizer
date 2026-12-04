@@ -181,7 +181,7 @@ def play_quiz(dialogues, target, pre_context):
                         f'{text}</div>',
                         unsafe_allow_html=True
                     )
-        st.markdown('</div>', unsafe_allow_html=True)            
+                   
         st.markdown("**？？？（次のセリフ）**")
 
         if not state.answered:
